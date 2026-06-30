@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AI Literacy">
+<meta name="theme-color" content="#0f0f0f">
+<title>AI Literacy in 30 Days</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --surface2: #242424;
+    --border: rgba(255,255,255,0.08);
+    --text: #f0ede8;
+    --muted: #888;
+    --dim: #555;
+    --accent: #c8a97e;
+    --accent-dim: rgba(200,169,126,0.12);
+    --accent-border: rgba(200,169,126,0.3);
+    --law: #7eb8c8;
+    --law-dim: rgba(126,184,200,0.12);
+    --biz: #8ec87e;
+    --biz-dim: rgba(142,200,126,0.12);
+    --tools: #c87eb8;
+    --tools-dim: rgba(200,126,184,0.12);
+    --safe-top: env(safe-area-inset-top);
+    --safe-bottom: env(safe-area-inset-bottom);
+    --radius: 12px;
+    --font: -apple-system, 'SF Pro Text', system-ui, sans-serif;
+    --font-display: -apple-system, 'SF Pro Display', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--font); }
+
+  /* APP SHELL */
+  #app { display: flex; flex-direction: column; height: 100%; height: 100dvh; }
+
+  /* HEADER */
+  .header {
+    padding: calc(var(--safe-top) + 14px) 20px 14px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .header-left { display: flex; flex-direction: column; }
+  .header-title { font-family: var(--font-display); font-size: 20px; font-weight: 600; letter-spacing: -0.4px; color: var(--text); }
+  .header-sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .progress-ring { position: relative; width: 44px; height: 44px; }
+  .progress-ring svg { transform: rotate(-90deg); }
+  .progress-ring circle { fill: none; stroke-width: 3; }
+  .ring-bg { stroke: var(--surface2); }
+  .ring-fill { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset .4s; }
+  .ring-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: var(--accent); }
+
+  /* SCROLL AREA */
+  .scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .scroll::-webkit-scrollbar { display: none; }
+
+  /* NAV TABS */
+  .nav {
+    display: flex; gap: 4px; padding: 10px 16px 0; overflow-x: auto; flex-shrink: 0;
+    background: var(--bg); border-bottom: 1px solid var(--border);
+    -webkit-overflow-scrolling: touch;
+  }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav-tab {
+    padding: 7px 14px; border-radius: 100px; font-size: 13px; font-weight: 500;
+    color: var(--muted); background: transparent; border: none; cursor: pointer;
+    white-space: nowrap; flex-shrink: 0; transition: color .15s, background .15s;
+    margin-bottom: 10px;
+  }
+  .nav-tab.active { background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent-border); }
+
+  /* SECTION */
+  .section { display: none; padding: 16px; }
+  .section.active { display: block; }
+
+  /* WEEK CARDS */
+  .week-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .week-card {
+    background: var(--surface); border-radius: var(--radius); padding: 14px;
+    border: 1px solid var(--border); cursor: pointer; transition: border-color .15s;
+  }
+  .week-card:active { opacity: .8; }
+  .wk-num { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 4px; }
+  .wk-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; line-height: 1.3; }
+  .wk-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
+  .w1 .wk-num { color: var(--accent); }
+  .w2 .wk-num { color: var(--law); }
+  .w3 .wk-num { color: var(--biz); }
+  .w4 .wk-num { color: var(--tools); }
+
+  /* INFO BOX */
+  .info-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 16px; }
+  .info-title { font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--accent); }
+  .info-text { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  /* DAY LIST */
+  .day-list { display: flex; flex-direction: column; gap: 8px; }
+  .day-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden; cursor: pointer; transition: border-color .15s;
+  }
+  .day-card.done { border-left: 3px solid var(--biz); }
+  .day-header { display: flex; align-items: center; gap: 10px; padding: 14px; }
+  .day-num { font-size: 11px; font-weight: 600; color: var(--dim); min-width: 40px; }
+  .day-title { font-size: 14px; font-weight: 500; flex: 1; line-height: 1.3; }
+  .day-badge {
+    font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 100px;
+    text-transform: uppercase; letter-spacing: .04em; flex-shrink: 0;
+  }
+  .badge-law { background: var(--law-dim); color: var(--law); }
+  .badge-core { background: var(--accent-dim); color: var(--accent); }
+  .badge-biz { background: var(--biz-dim); color: var(--biz); }
+  .badge-tools { background: var(--tools-dim); color: var(--tools); }
+  .day-body { display: none; padding: 0 14px 14px; border-top: 1px solid var(--border); }
+  .day-body.open { display: block; }
+  .detail-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 10px; }
+  .detail-box { background: var(--surface2); border-radius: 8px; padding: 10px; }
+  .dl { font-size: 10px; color: var(--dim); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; font-weight: 600; }
+  .dv { font-size: 12px; color: var(--muted); line-height: 1.4; }
+  .prompt-area { background: var(--surface2); border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+  .pl { font-size: 10px; color: var(--accent); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; font-weight: 700; }
+  .pv { font-size: 13px; color: #d0cdc8; line-height: 1.6; font-style: italic; }
+  .day-actions { display: flex; gap: 8px; }
+  .btn {
+    flex: 1; padding: 10px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    border: 1px solid; cursor: pointer; transition: opacity .15s;
+  }
+  .btn:active { opacity: .7; }
+  .btn-copy { background: var(--accent-dim); color: var(--accent); border-color: var(--accent-border); }
+  .btn-done { background: var(--biz-dim); color: var(--biz); border-color: rgba(142,200,126,0.3); }
+  .btn-done.marked { background: var(--biz); color: #0f1a0f; }
+
+  /* WEEK FILTER */
+  .week-filter { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 2px; }
+  .week-filter::-webkit-scrollbar { display: none; }
+  .wf-btn {
+    padding: 6px 14px; border-radius: 100px; font-size: 12px; font-weight: 500;
+    border: 1px solid var(--border); background: transparent; color: var(--muted);
+    cursor: pointer; white-space: nowrap; flex-shrink: 0;
+  }
+  .wf-btn.active { border-color: var(--accent-border); color: var(--accent); background: var(--accent-dim); }
+
+  /* TOOLS */
+  .tool-grid { display: flex; flex-direction: column; gap: 8px; }
+  .tool-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+  .tc-cat { font-size: 10px; font-weight: 700; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
+  .tc-name { font-size: 16px; font-weight: 600; color: var(--accent); margin-bottom: 4px; }
+  .tc-desc { font-size: 13px; color: var(--muted); line-height: 1.4; margin-bottom: 6px; }
+  .tc-alt { font-size: 11px; color: var(--dim); }
+  .tc-btn {
+    margin-top: 10px; width: 100%; padding: 9px; border-radius: 8px;
+    background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent-border);
+    font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .cat-filter { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 2px; }
+  .cat-filter::-webkit-scrollbar { display: none; }
+  .cf-btn {
+    padding: 6px 12px; border-radius: 100px; font-size: 12px; font-weight: 500;
+    border: 1px solid var(--border); background: transparent; color: var(--muted);
+    cursor: pointer; white-space: nowrap; flex-shrink: 0;
+  }
+  .cf-btn.active { border-color: var(--tools-border,var(--accent-border)); color: var(--tools-clr,var(--accent)); background: var(--tools-bg,var(--accent-dim)); }
+
+  /* LAW */
+  .law-block { margin-bottom: 20px; }
+  .law-section-title { font-size: 12px; font-weight: 700; color: var(--law); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .law-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 8px; }
+  .law-card-title { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .law-card-desc { font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .law-highlight { background: var(--law-dim); border: 1px solid rgba(126,184,200,0.25); border-radius: var(--radius); padding: 14px; }
+  .law-hl-title { font-size: 12px; font-weight: 700; color: var(--law); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .06em; }
+  .law-hl-text { font-size: 13px; color: #d0cdc8; line-height: 1.6; font-style: italic; }
+
+  /* PINTEREST */
+  .pin-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 10px; }
+  .pin-title { font-size: 14px; font-weight: 600; margin-bottom: 10px; color: var(--text); }
+  .pin-step { display: flex; gap: 12px; margin-bottom: 10px; }
+  .pin-step-num { width: 22px; height: 22px; border-radius: 50%; background: var(--accent-dim); color: var(--accent); font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+  .pin-step-text { font-size: 13px; color: var(--muted); line-height: 1.5; flex: 1; }
+  .pin-step-text strong { color: var(--text); font-weight: 600; }
+  .pin-highlight { background: var(--biz-dim); border: 1px solid rgba(142,200,126,0.25); border-radius: var(--radius); padding: 14px; margin-top: 6px; }
+  .pin-hl-title { font-size: 11px; font-weight: 700; color: var(--biz); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .06em; }
+  .pin-hl-text { font-size: 13px; color: #d0cdc8; line-height: 1.6; }
+
+  /* COACH */
+  .coach-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 8px; cursor: pointer; }
+  .coach-title { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .coach-desc { font-size: 13px; color: var(--muted); }
+  .coach-body { display: none; margin-top: 12px; border-top: 1px solid var(--border); padding-top: 12px; }
+  .coach-body.open { display: block; }
+  .coach-prompt { font-size: 13px; color: #d0cdc8; line-height: 1.6; font-style: italic; background: var(--surface2); padding: 12px; border-radius: 8px; margin-bottom: 10px; }
+  .coach-copy { width: 100%; padding: 10px; background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent-border); border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: calc(var(--safe-bottom) + 80px); left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--text); color: var(--bg); padding: 10px 20px; border-radius: 100px;
+    font-size: 13px; font-weight: 600; opacity: 0; transition: opacity .2s, transform .2s;
+    pointer-events: none; white-space: nowrap; z-index: 999;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    display: flex; background: var(--bg); border-top: 1px solid var(--border);
+    padding-bottom: var(--safe-bottom); flex-shrink: 0;
+  }
+  .bn-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 10px 4px 8px; cursor: pointer; color: var(--dim); border: none; background: transparent;
+    transition: color .15s;
+  }
+  .bn-item.active { color: var(--accent); }
+  .bn-icon { font-size: 22px; line-height: 1; }
+  .bn-label { font-size: 10px; font-weight: 500; }
+
+  /* PAGE TITLE */
+  .pg-title { font-family: var(--font-display); font-size: 22px; font-weight: 700; letter-spacing: -.5px; margin-bottom: 4px; }
+  .pg-sub { font-size: 13px; color: var(--muted); margin-bottom: 16px; line-height: 1.4; }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-left">
+      <div class="header-title">AI Literacy</div>
+      <div class="header-sub">30-day program</div>
+    </div>
+    <div class="progress-ring">
+      <svg width="44" height="44" viewBox="0 0 44 44">
+        <circle class="ring-bg" cx="22" cy="22" r="18" />
+        <circle class="ring-fill" cx="22" cy="22" r="18" id="ringFill"
+          stroke-dasharray="113.1" stroke-dashoffset="113.1" />
+      </svg>
+      <div class="ring-label" id="ringLabel">0</div>
+    </div>
+  </div>
+
+  <!-- SCROLL AREA -->
+  <div class="scroll" id="scrollArea">
+
+    <!-- HOME -->
+    <div class="section active" id="sec-home">
+      <p class="pg-title">Your 30-day plan</p>
+      <p class="pg-sub">From novice to AI-literate. Four focused weeks, 20–30 min/day.</p>
+      <div class="week-grid">
+        <div class="week-card w1" onclick="jumpToWeek(1)">
+          <div class="wk-num">Week 1</div>
+          <div class="wk-title">How AI works</div>
+          <div class="wk-desc">Core concepts, vocab, first hands-on tasks</div>
+        </div>
+        <div class="week-card w2" onclick="jumpToWeek(2)">
+          <div class="wk-num">Week 2</div>
+          <div class="wk-title">Tools & workflow</div>
+          <div class="wk-desc">Video, image, audio, writing — your stack</div>
+        </div>
+        <div class="week-card w3" onclick="jumpToWeek(3)">
+          <div class="wk-num">Week 3</div>
+          <div class="wk-title">Law & business</div>
+          <div class="wk-desc">AI in legal practice, strategy, financials</div>
+        </div>
+        <div class="week-card w4" onclick="jumpToWeek(4)">
+          <div class="wk-num">Week 4</div>
+          <div class="wk-title">Your AI life</div>
+          <div class="wk-desc">Pinterest engine, agents, career prompts</div>
+        </div>
+      </div>
+      <div class="info-box">
+        <div class="info-title">How each session works</div>
+        <div class="info-text">
+          <b style="color:var(--text)">5 min</b> — key concept &nbsp;·&nbsp; <b style="color:var(--text)">15 min</b> — hands-on activity &nbsp;·&nbsp; <b style="color:var(--text)">5 min</b> — reflection prompt<br><br>
+          Tap any day to expand it. Copy the prompt and paste it into Claude. Mark days done to track progress.
+        </div>
+      </div>
+      <div class="info-box" style="border-color:var(--accent-border)">
+        <div class="info-title">Your two tracks</div>
+        <div class="info-text">
+          <span style="color:var(--law);font-weight:600">■ Law</span> — days that prep you for law school applications and legal AI knowledge<br>
+          <span style="color:var(--biz);font-weight:600">■ Business</span> — Pinterest content creation, strategy, financials<br>
+          <span style="color:var(--accent);font-weight:600">■ Core</span> — foundations everyone needs
+        </div>
+      </div>
+    </div>
+
+    <!-- DAYS -->
+    <div class="section" id="sec-days">
+      <p class="pg-title">Daily sessions</p>
+      <p class="pg-sub">Tap any day to see the activity and starter prompt.</p>
+      <div class="week-filter">
+        <button class="wf-btn active" onclick="filterWeek(0,this)">All 30 days</button>
+        <button class="wf-btn" onclick="filterWeek(1,this)">Week 1</button>
+        <button class="wf-btn" onclick="filterWeek(2,this)">Week 2</button>
+        <button class="wf-btn" onclick="filterWeek(3,this)">Week 3</button>
+        <button class="wf-btn" onclick="filterWeek(4,this)">Week 4</button>
+      </div>
+      <div class="day-list" id="dayList"></div>
+    </div>
+
+    <!-- TOOLS -->
+    <div class="section" id="sec-tools">
+      <p class="pg-title">AI tool directory</p>
+      <p class="pg-sub">Best tool for each job, with free-tier notes.</p>
+      <div class="cat-filter" id="catFilter"></div>
+      <div class="tool-grid" id="toolGrid"></div>
+    </div>
+
+    <!-- LAW -->
+    <div class="section" id="sec-law">
+      <p class="pg-title">AI & law</p>
+      <p class="pg-sub">What you need to know before law school — and what will set you apart.</p>
+
+      <div class="law-block">
+        <div class="law-section-title">📚 What law schools want to see</div>
+        <div class="law-card">
+          <div class="law-card-title">AI literacy signals sophistication</div>
+          <div class="law-card-desc">Admissions essays that reference how you'll use AI responsibly in legal practice stand out. Focus on how AI augments research depth, reduces errors, and expands access to justice — not just the hype.</div>
+        </div>
+        <div class="law-card">
+          <div class="law-card-title">Ethical dimensions for your essays</div>
+          <div class="law-card-desc">Model Rule 1.1 (competence) now implicitly includes tech competence in most states. Mentioning this shows you've done your homework.</div>
+        </div>
+      </div>
+
+      <div class="law-block">
+        <div class="law-section-title">⚖️ How AI is used in practice today</div>
+        <div class="law-card">
+          <div class="law-card-title">Legal research — Westlaw AI, Casetext (CoCounsel)</div>
+          <div class="law-card-desc">These tools surface case law, flag contradictory precedent, and draft research memos. Research time goes from hours to minutes. Knowing their hallucination risks is a job-market advantage.</div>
+        </div>
+        <div class="law-card">
+          <div class="law-card-title">Contract review — Harvey AI, Spellbook</div>
+          <div class="law-card-desc">AI flags non-standard clauses, missing terms, and risk provisions. Big Law uses Harvey for M&A due diligence — thousands of docs reviewed in hours.</div>
+        </div>
+        <div class="law-card">
+          <div class="law-card-title">E-discovery — Relativity, Disco, Everlaw</div>
+          <div class="law-card-desc">AI reviews millions of litigation documents for relevance and privilege. This was once first-year associate work — now largely automated.</div>
+        </div>
+      </div>
+
+      <div class="law-block">
+        <div class="law-section-title">⚠️ Risks you must know cold</div>
+        <div class="law-card">
+          <div class="law-card-title">The Mata v. Avianca case (2023)</div>
+          <div class="law-card-desc">Attorneys submitted AI-generated citations that didn't exist. The court sanctioned them. This case is taught in law schools now — knowing it cold impresses professors and interviewers alike.</div>
+        </div>
+        <div class="law-card">
+          <div class="law-card-title">Confidentiality — Rule 1.6</div>
+          <div class="law-card-desc">You cannot paste client information into public AI tools. Enterprise versions with data-retention-off are the ethical option. Know this distinction before your first internship.</div>
+        </div>
+      </div>
+
+      <div class="law-highlight">
+        <div class="law-hl-title">Essay prompt — use this now</div>
+        <div class="law-hl-text">"I'm applying to law school. Help me write 2–3 sentences about how AI will shape my legal career and why I'm preparing for it now — without sounding like I'm hyping tech for its own sake."</div>
+      </div>
+    </div>
+
+    <!-- PINTEREST -->
+    <div class="section" id="sec-pin">
+      <p class="pg-title">Pinterest content engine</p>
+      <p class="pg-sub">A repeatable AI system — no face needed, 2 hours a week.</p>
+
+      <div class="pin-card">
+        <div class="pin-title">The 5-step batch system</div>
+        <div class="pin-step"><div class="pin-step-num">1</div><div class="pin-step-text"><strong>Niche research</strong> — ask Claude to find low-competition Pinterest niches with affiliate potential in your interest area</div></div>
+        <div class="pin-step"><div class="pin-step-num">2</div><div class="pin-step-text"><strong>Pin visuals</strong> — Canva AI or Adobe Firefly for graphics; Midjourney for custom imagery. No face needed — typography, flat-lay, quote cards</div></div>
+        <div class="pin-step"><div class="pin-step-num">3</div><div class="pin-step-text"><strong>Captions + SEO</strong> — Claude writes keyword-rich Pinterest descriptions, 150 chars max, no hashtags</div></div>
+        <div class="pin-step"><div class="pin-step-num">4</div><div class="pin-step-text"><strong>Scheduling</strong> — Tailwind or Pinterest's own scheduler; batch 1 week in one session; aim for 5–15 pins/day</div></div>
+        <div class="pin-step"><div class="pin-step-num">5</div><div class="pin-step-text"><strong>Monetization</strong> — affiliate links (Amazon, LTK, ShareASale), digital products, or links to your blog/Etsy</div></div>
+      </div>
+
+      <div class="pin-card">
+        <div class="pin-title">Faceless content types that perform</div>
+        <div class="pin-step"><div class="pin-step-num">✦</div><div class="pin-step-text"><strong>Text-on-image quotes</strong> — Canva AI background + Claude-written text overlay</div></div>
+        <div class="pin-step"><div class="pin-step-num">✦</div><div class="pin-step-text"><strong>Infographic pins</strong> — Claude outlines the content, Canva or Piktochart renders it</div></div>
+        <div class="pin-step"><div class="pin-step-num">✦</div><div class="pin-step-text"><strong>Idea pins (video)</strong> — Kling AI or Runway for a short clip, text overlay added in CapCut</div></div>
+        <div class="pin-step"><div class="pin-step-num">✦</div><div class="pin-step-text"><strong>Step-by-step how-tos</strong> — the highest-saving format on Pinterest. Claude writes the steps.</div></div>
+      </div>
+
+      <div class="pin-card">
+        <div class="pin-title">Batch-creation prompt</div>
+        <div class="pin-highlight">
+          <div class="pin-hl-title">Copy and paste into Claude</div>
+          <div class="pin-hl-text">"I run a Pinterest account about [niche]. Give me 15 pin ideas with: (1) a pin title, (2) a 2-sentence description optimized for Pinterest SEO, (3) the visual concept (no faces required). Format as a table."</div>
+        </div>
+      </div>
+
+      <div class="pin-card" style="border-color:rgba(142,200,126,0.3)">
+        <div class="pin-title" style="color:var(--biz)">Time math: 2 hours = 1 week of content</div>
+        <div class="law-card-desc">Claude writes 15 descriptions (5 min) → Canva AI builds 15 graphics (45 min) → Tailwind schedules all 15 (10 min) → done. Repeat weekly.</div>
+      </div>
+    </div>
+
+    <!-- COACH -->
+    <div class="section" id="sec-coach">
+      <p class="pg-title">Prompt coach</p>
+      <p class="pg-sub">Prompts that make Claude ask <em>you</em> the right questions — not just answer them.</p>
+      <div id="coachList"></div>
+    </div>
+
+  </div><!-- /scroll -->
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <button class="bn-item active" onclick="showSection('home',this)" id="bn-home">
+      <div class="bn-icon">⌂</div>
+      <div class="bn-label">Home</div>
+    </button>
+    <button class="bn-item" onclick="showSection('days',this)" id="bn-days">
+      <div class="bn-icon">◎</div>
+      <div class="bn-label">Days</div>
+    </button>
+    <button class="bn-item" onclick="showSection('tools',this)" id="bn-tools">
+      <div class="bn-icon">⚡</div>
+      <div class="bn-label">Tools</div>
+    </button>
+    <button class="bn-item" onclick="showSection('law',this)" id="bn-law">
+      <div class="bn-icon">⚖</div>
+      <div class="bn-label">Law</div>
+    </button>
+    <button class="bn-item" onclick="showSection('pin',this)" id="bn-pin">
+      <div class="bn-icon">◈</div>
+      <div class="bn-label">Pinterest</div>
+    </button>
+    <button class="bn-item" onclick="showSection('coach',this)" id="bn-coach">
+      <div class="bn-icon">✦</div>
+      <div class="bn-label">Coach</div>
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DAYS = [
+  {day:1,week:1,title:"What is AI, really?",tag:"core",concept:"LLMs predict the next word. The emergent behavior is what surprises everyone.",activity:"Ask Claude to explain itself in 3 sentences, then ask it to explain those 3 sentences.",prompt:"Explain how you (Claude) work, like I'm a smart 15-year-old. Then tell me one thing about yourself that most people get wrong."},
+  {day:2,week:1,title:"Prompting 101",tag:"core",concept:"Output quality is 90% input quality. Specificity and context are everything.",activity:"Take one vague prompt and rewrite it 3 ways. Compare the outputs side by side.",prompt:"I'll give you a bad prompt: 'Write something about law.' Rewrite it 3 ways — from vague to highly specific — and show me the output for each."},
+  {day:3,week:1,title:"AI vocabulary",tag:"core",concept:"Hallucination, tokens, context window, fine-tuning, RAG, prompt injection.",activity:"Ask Claude to define each term with a real-world legal example.",prompt:"Define these 6 AI terms using a legal or law school example for each: hallucination, tokens, context window, fine-tuning, RAG, prompt injection."},
+  {day:4,week:1,title:"Writing with AI",tag:"core",concept:"AI as a first-draft machine. Your job is editing and directing, not generating.",activity:"Write your law school personal statement opening — then ask Claude to rewrite it 3 ways.",prompt:"Here's my opening paragraph for my law school personal statement: [paste it]. Rewrite it in 3 styles: (1) confident and direct, (2) story-first, (3) intellectual curiosity angle."},
+  {day:5,week:1,title:"Research with AI",tag:"law",concept:"AI accelerates research but hallucinates sources. Always verify.",activity:"Ask Claude to summarize a legal topic, then find one thing to fact-check.",prompt:"Summarize the current legal debate around AI-generated evidence in courtrooms. After the summary, flag 2 things I should verify with primary sources."},
+  {day:6,week:1,title:"AI ethics — the hard questions",tag:"law",concept:"Bias, accountability, privacy, and access to justice are live debates.",activity:"Write a 1-page reflection: should AI be allowed to give legal advice?",prompt:"Steel-man both sides: AI should be allowed to give legal advice to low-income people who can't afford lawyers. Give me the strongest argument for and against, as if prepared for oral argument."},
+  {day:7,week:1,title:"Week 1 quiz",tag:"core",concept:"Consolidation day. What stuck? What needs review?",activity:"Ask Claude to quiz you on the week's 6 concepts.",prompt:"Quiz me on key concepts from week 1: what AI is, prompting basics, hallucination, AI ethics, and AI in law. Give me 8 questions — mix of multiple choice and short answer. Grade me after."},
+  {day:8,week:2,title:"Image generation tools",tag:"tools",concept:"Text-to-image models (Midjourney, Firefly, DALL-E 3). Capabilities and limits.",activity:"Generate the same prompt in 2 different tools. Compare quality and style.",prompt:"Give me 5 detailed image prompts for faceless Pinterest pins about productivity for law students. Format: [visual style], [subject], [mood], [composition]."},
+  {day:9,week:2,title:"Video AI tools",tag:"tools",concept:"Runway, Kling, Sora — short clips from text or image prompts.",activity:"Generate a 5-second clip using Kling AI (free tier). Note the prompt you used.",prompt:"Write 5 short video concepts (under 10 seconds each) for faceless Pinterest Idea Pins about law school tips. Include: visual concept, text overlay, mood."},
+  {day:10,week:2,title:"Audio and voice AI",tag:"tools",concept:"ElevenLabs, Suno, Udio — voice cloning, music generation, narration.",activity:"Generate a 30-second audio intro for a podcast using ElevenLabs free tier.",prompt:"Write a 60-second podcast-style script introducing a show called 'AI and the Law' — smart, credible, not overhyped. I'll use it with a voice AI tool."},
+  {day:11,week:2,title:"Content creation tools",tag:"tools",concept:"Jasper, Copy.ai, Claude for long-form. When to use which.",activity:"Write a LinkedIn post about AI in law using Claude, then refine it 3 times.",prompt:"Write a LinkedIn post (under 200 words) from the perspective of a law school applicant who has spent 2 weeks learning about AI's impact on legal practice. Curious tone, no jargon, ends with a question."},
+  {day:12,week:2,title:"Presentations with AI",tag:"tools",concept:"Canva Magic Studio, Gamma, Beautiful.ai for decks and visual assets.",activity:"Build a 5-slide AI overview deck using Gamma.app (free tier).",prompt:"Give me an outline for a 5-slide presentation: 'How AI is changing legal practice.' Include: slide title, 3 bullets per slide, and a speaker note for each."},
+  {day:13,week:2,title:"Flowcharts and diagrams",tag:"biz",concept:"Whimsical, Miro AI, Napkin.ai — turn ideas into visual structure instantly.",activity:"Describe a legal process and turn it into a flowchart using Whimsical AI.",prompt:"Create a step-by-step flowchart outline for reviewing a contract using AI tools in a law firm. Include decision points and risk flags."},
+  {day:14,week:2,title:"Week 2: your tool stack",tag:"tools",concept:"Build your personal AI cheat sheet for each job type.",activity:"Make a card for each tool category with your go-to choice and why.",prompt:"I've been learning AI tools for image, video, audio, writing, and presentations. Help me build a personal cheat sheet for each category, given I'm a law school applicant building a Pinterest business."},
+  {day:15,week:3,title:"Legal research deep dive",tag:"law",concept:"Casetext, Westlaw AI, Lexis+ AI. How they work, what they miss.",activity:"Use Claude to summarize a landmark case, then compare to a real case brief.",prompt:"Summarize Dobbs v. Jackson Women's Health Organization as a 1L case brief. Include: facts, issue, holding, reasoning, significance. Then flag limitations of using AI for this."},
+  {day:16,week:3,title:"Contract analysis with AI",tag:"law",concept:"Harvey, Spellbook — clause extraction, risk flagging, redlining.",activity:"Paste a contract clause into Claude and ask it to flag risk.",prompt:"Here's a contract clause: [paste a real clause]. Analyze it for: (1) what it obligates each party to do, (2) ambiguous language, (3) what a lawyer might negotiate."},
+  {day:17,week:3,title:"AI for business strategy",tag:"biz",concept:"Using Claude for SWOT, market research, competitive positioning.",activity:"Run a SWOT analysis on your Pinterest business idea.",prompt:"I want to start a faceless Pinterest content business in the [your niche] space. Run a SWOT analysis. Then give me 3 strategic actions to take in the first 30 days."},
+  {day:18,week:3,title:"Financial modeling with AI",tag:"biz",concept:"Claude + Sheets for projections, unit economics, and scenario planning.",activity:"Ask Claude to build a basic Pinterest revenue model.",prompt:"Build a 12-month revenue projection for a Pinterest affiliate business starting from zero, growing to 5,000 followers by month 6. Monetization: 2% conversion, $30 avg order, 3% commission. Show as a table."},
+  {day:19,week:3,title:"AI agents — what they are",tag:"core",concept:"Agents take actions, not just generate text. AutoGPT, Perplexity, Claude Projects.",activity:"Create a persistent law school research assistant using Claude Projects.",prompt:"You are my law school application research assistant. Help me: (1) strengthen my personal statement, (2) research target schools, (3) prep for interviews. Start by asking me 5 questions about where I am in the process."},
+  {day:20,week:3,title:"Caption and SEO writing",tag:"biz",concept:"Pinterest SEO differs from Google SEO. Keywords in titles, descriptions, boards.",activity:"Write 10 Pinterest pin descriptions for your niche.",prompt:"I have a Pinterest account about [your niche]. Write 10 pin descriptions (under 150 chars each) optimized for Pinterest search. Natural language, 2–3 keywords per pin, no hashtags."},
+  {day:21,week:3,title:"Week 3 review",tag:"law",concept:"Connect your law and business tracks. Find the narrative thread.",activity:"Write a 200-word reflection connecting Pinterest business to law school.",prompt:"I'm building a Pinterest content business while preparing for law school. Help me find the narrative that connects these — how does running a digital business make me a stronger law school candidate and future lawyer?"},
+  {day:22,week:4,title:"Your personal AI system",tag:"core",concept:"Custom instructions, saved prompts, Claude Projects as a second brain.",activity:"Set up a Claude Project with your background and goals.",prompt:"I'm going to give you my background. Use it to become my personal AI advisor: [paste your bio, goals, situation]. Know this context so well that every suggestion is tailored to where I actually am."},
+  {day:23,week:4,title:"AI for law school applications",tag:"law",concept:"Use AI to research firms, prep for interviews, tailor applications.",activity:"Research your top 3 law schools using Claude with web search enabled.",prompt:"I'm applying to [school name] law school. Research their faculty, clinics, and strengths in [your area of interest]. Then identify 3 specific things to mention in my application."},
+  {day:24,week:4,title:"Pinterest content batch day",tag:"biz",concept:"Full workflow — niche, visuals, captions, scheduling — in one 2-hour session.",activity:"Create a full week of Pinterest content using the batch system.",prompt:"I'm creating a week of Pinterest content for my [niche] account. Give me: 7 pin titles, 7 descriptions (150 chars), 7 visual concepts (no faces), and 7 affiliate product categories. Format as a table."},
+  {day:25,week:4,title:"AI and access to justice",tag:"law",concept:"AI could democratize legal help — or widen the gap. What's the evidence?",activity:"Write a 200-word op-ed paragraph on this topic for your essay prep.",prompt:"Write a nuanced 200-word paragraph arguing AI has the potential to expand legal access for low-income people — while acknowledging serious risks. For a law school application essay."},
+  {day:26,week:4,title:"Advanced prompting",tag:"core",concept:"Chain-of-thought, few-shot examples, role prompting, structured output.",activity:"Improve one earlier task using an advanced technique.",prompt:"Teach me 4 advanced prompting techniques with a before/after example for each, using law or business scenarios: chain-of-thought, few-shot, role prompting, structured output."},
+  {day:27,week:4,title:"AI regulation",tag:"law",concept:"EU AI Act, US executive orders, state laws — what lawyers need to know.",activity:"Summarize the regulatory landscape in one page.",prompt:"Summarize the current state of AI regulation: EU AI Act, US federal actions, and 2–3 key state laws. Focus on what a future lawyer needs to know. Under 400 words."},
+  {day:28,week:4,title:"Your AI personal brand",tag:"biz",concept:"LinkedIn, Pinterest, and a consistent voice — built and maintained with AI.",activity:"Draft a LinkedIn bio and 3 posts.",prompt:"Help me build a personal brand as a future lawyer who is unusually AI-literate. Write: (1) a 150-word LinkedIn bio, (2) 3 LinkedIn post ideas showing expertise, (3) a 1-sentence personal brand statement."},
+  {day:29,week:4,title:"Build your prompt library",tag:"core",concept:"Your best prompts are assets. Save and refine them.",activity:"Collect your 10 best prompts from the past 30 days.",prompt:"Based on 30 days of AI learning (law, business, content creation, personal development), help me write a 'master prompt' that tells Claude my context so every response is tailored to me."},
+  {day:30,week:4,title:"Day 30: what you know now",tag:"core",concept:"Consolidation, reflection, and your next chapter.",activity:"Write a 300-word letter to yourself from 30 days ago.",prompt:"Quiz me on everything after 30 days of AI literacy: concepts, tools, law applications, business strategy, prompting. 15-question assessment. Then tell me what to study next based on my weakest areas."},
+];
+
+const TOOLS = [
+  {cat:"Video generation",name:"Kling AI",url:"https://klingai.com",desc:"Best free-tier text-to-video. 5-second clips, high quality. Start here.",alt:"Also: Runway ML, Pika, Sora (OpenAI)"},
+  {cat:"Image generation",name:"Midjourney",url:"https://midjourney.com",desc:"Highest quality AI images. $10/mo. Best for Pinterest visuals and creative work.",alt:"Also: Adobe Firefly (free), DALL-E 3, Ideogram"},
+  {cat:"Audio & voice",name:"ElevenLabs",url:"https://elevenlabs.io",desc:"Realistic voice cloning and narration. Generous free tier. Industry standard.",alt:"Also: Suno (music), Udio (music), Murf.ai"},
+  {cat:"Writing & chat",name:"Claude (Anthropic)",url:"https://claude.ai",desc:"Best for long-form, nuanced writing, law research, strategy, and analysis.",alt:"Also: ChatGPT, Gemini, Perplexity"},
+  {cat:"Presentations",name:"Gamma.app",url:"https://gamma.app",desc:"AI slide decks from a single prompt. Free tier is generous and fast.",alt:"Also: Beautiful.ai, Tome, Canva AI"},
+  {cat:"Flowcharts",name:"Whimsical AI",url:"https://whimsical.com",desc:"Type a concept, get a flowchart or mind map instantly. Great for legal process maps.",alt:"Also: Napkin.ai, Miro AI, Lucidchart"},
+  {cat:"Pinterest graphics",name:"Canva Magic Studio",url:"https://canva.com",desc:"Best all-in-one for Pinterest graphics. Free tier is excellent. Start here.",alt:"Also: Adobe Express, Picsart AI"},
+  {cat:"Captions & SEO",name:"Copy.ai",url:"https://copy.ai",desc:"Templates for Pinterest captions, ads, and SEO copy. Claude works too.",alt:"Also: Jasper, Writesonic"},
+  {cat:"Financials",name:"Claude + Google Sheets",url:"https://sheets.google.com",desc:"Ask Claude to write formulas and build models. Paste directly into Sheets.",alt:"Also: Julius AI, Sheet+ for Excel"},
+  {cat:"AI agents",name:"Perplexity AI",url:"https://perplexity.ai",desc:"Research agent with real-time web search. Best for legal and news research.",alt:"Also: Claude Projects, AutoGPT, n8n"},
+  {cat:"Legal research",name:"Casetext (CoCounsel)",url:"https://casetext.com",desc:"Best AI legal research tool. Built for lawyers, now owned by Thomson Reuters.",alt:"Also: Westlaw AI, Lexis+ AI, Harvey AI"},
+  {cat:"Scheduling",name:"Tailwind",url:"https://tailwindapp.com",desc:"Pinterest-specific scheduler with AI caption suggestions built in.",alt:"Also: Pinterest's native scheduler, Later"},
+];
+
+const COACHES = [
+  {title:"Career & next step",desc:"When you're not sure what to do next.",prompt:"I'm going to tell you where I am right now: [describe your situation]. I want you to ask me 5 questions — one at a time — that will help me get clear on my next move. Don't give me advice yet. Just ask. After all 5, give me your honest take."},
+  {title:"Law school application",desc:"Strengthen your essays and positioning.",prompt:"I'm applying to law school. Ask me 6 deep questions about my background, motivations, and experiences — the kind an admissions officer would want to know. After I answer each one, help me identify which answers are strongest for my personal statement."},
+  {title:"Business idea validation",desc:"Stress-test your idea before you invest time.",prompt:"I have a business idea: [describe it]. Don't tell me it's great. Instead, ask me the 7 hardest questions a skeptical mentor or VC would ask. I want to stress-test this."},
+  {title:"Skill gap analysis",desc:"Find what you don't know you're missing.",prompt:"Based on my goal of [your goal], what skills am I probably missing that I haven't thought to mention? Ask me diagnostic questions to find my blind spots, then give me a prioritized learning list."},
+  {title:"Decision making",desc:"When you're weighing a major choice.",prompt:"I'm trying to decide between [option A] and [option B]. Don't tell me what to do. Ask me the questions I should be asking myself — the ones that, once answered, will make the right choice obvious."},
+  {title:"Weekly review",desc:"Use AI as a thinking partner every Sunday.",prompt:"It's Sunday. I want to do a weekly review. Ask me about: (1) what I accomplished, (2) what I avoided, (3) what surprised me, (4) what I'm carrying into next week. After I answer, help me write a clear intention for the coming week."},
+];
+
+let doneSet = new Set(JSON.parse(localStorage.getItem('doneDays')||'[]'));
+let currentWeekFilter = 0;
+
+function saveDone(){localStorage.setItem('doneDays',JSON.stringify([...doneSet]));}
+
+function updateRing(){
+  const total=30, done=doneSet.size;
+  const circ=113.1;
+  const offset=circ-(circ*(done/total));
+  document.getElementById('ringFill').style.strokeDashoffset=offset;
+  document.getElementById('ringLabel').textContent=done;
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),1800);
+}
+
+function copyText(text){
+  navigator.clipboard.writeText(text).then(()=>showToast('Copied to clipboard')).catch(()=>showToast('Select and copy manually'));
+}
+
+function showSection(id, btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.bn-item').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  if(btn) btn.classList.add('active');
+  document.getElementById('scrollArea').scrollTop=0;
+}
+
+function jumpToWeek(w){
+  showSection('days', document.getElementById('bn-days'));
+  filterWeek(w, document.querySelectorAll('.wf-btn')[w]);
+}
+
+function filterWeek(w, btn){
+  currentWeekFilter=w;
+  document.querySelectorAll('.wf-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderDays();
+}
+
+function toggleDay(i){
+  const body=document.getElementById('db-'+i);
+  body.classList.toggle('open');
+}
+
+function markDone(i, btn){
+  if(doneSet.has(i)){
+    doneSet.delete(i);
+    btn.textContent='Mark done';
+    btn.classList.remove('marked');
+    document.getElementById('dc-'+i).classList.remove('done');
+  } else {
+    doneSet.add(i);
+    btn.textContent='✓ Done';
+    btn.classList.add('marked');
+    document.getElementById('dc-'+i).classList.add('done');
+    showToast('Day '+i+' complete!');
+  }
+  saveDone();
+  updateRing();
+}
+
+function renderDays(){
+  const list=document.getElementById('dayList');
+  const filtered=currentWeekFilter===0?DAYS:DAYS.filter(d=>d.week===currentWeekFilter);
+  list.innerHTML=filtered.map(d=>`
+    <div class="day-card ${doneSet.has(d.day)?'done':''}" id="dc-${d.day}">
+      <div class="day-header" onclick="toggleDay(${d.day})">
+        <span class="day-num">Day ${d.day}</span>
+        <span class="day-title">${d.title}</span>
+        <span class="day-badge badge-${d.tag}">${d.tag}</span>
+      </div>
+      <div class="day-body" id="db-${d.day}">
+        <div class="detail-row">
+          <div class="detail-box"><div class="dl">Concept</div><div class="dv">${d.concept}</div></div>
+          <div class="detail-box"><div class="dl">Activity</div><div class="dv">${d.activity}</div></div>
+        </div>
+        <div class="prompt-area">
+          <div class="pl">Starter prompt — paste into Claude</div>
+          <div class="pv">${d.prompt}</div>
+        </div>
+        <div class="day-actions">
+          <button class="btn btn-copy" onclick="copyText('${d.prompt.replace(/'/g,"&#39;")}')">Copy prompt</button>
+          <button class="btn btn-done ${doneSet.has(d.day)?'marked':''}" id="btn-done-${d.day}" onclick="event.stopPropagation();markDone(${d.day},this)">${doneSet.has(d.day)?'✓ Done':'Mark done'}</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderTools(){
+  const cats=['All',...new Set(TOOLS.map(t=>t.cat))];
+  document.getElementById('catFilter').innerHTML=cats.map((c,i)=>`
+    <button class="cf-btn ${i===0?'active':''}" onclick="filterCat('${c}',this)">${c}</button>
+  `).join('');
+  renderToolGrid('All');
+}
+
+function filterCat(cat, btn){
+  document.querySelectorAll('.cf-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderToolGrid(cat);
+}
+
+function renderToolGrid(cat){
+  const filtered=cat==='All'?TOOLS:TOOLS.filter(t=>t.cat===cat);
+  document.getElementById('toolGrid').innerHTML=filtered.map(t=>`
+    <div class="tool-card">
+      <div class="tc-cat">${t.cat}</div>
+      <div class="tc-name">${t.name}</div>
+      <div class="tc-desc">${t.desc}</div>
+      <div class="tc-alt">${t.alt}</div>
+      <button class="tc-btn" onclick="window.open('${t.url}','_blank')">Open ${t.name} →</button>
+    </div>
+  `).join('');
+}
+
+function renderCoach(){
+  document.getElementById('coachList').innerHTML=COACHES.map((c,i)=>`
+    <div class="coach-card">
+      <div onclick="toggleCoach(${i})">
+        <div class="coach-title">${c.title}</div>
+        <div class="coach-desc">${c.desc}</div>
+      </div>
+      <div class="coach-body" id="cb-${i}">
+        <div class="coach-prompt">${c.prompt}</div>
+        <button class="coach-copy" onclick="copyText('${c.prompt.replace(/'/g,"&#39;")}')">Copy this prompt</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleCoach(i){
+  document.getElementById('cb-'+i).classList.toggle('open');
+}
+
+renderDays();
+renderTools();
+renderCoach();
+updateRing();
+</script>
+</body>
+</html>
